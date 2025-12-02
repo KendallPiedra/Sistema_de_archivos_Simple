@@ -1,0 +1,94 @@
+=== PRUEBAS FUNCIONALES BÁSICAS ===
+
+CREATE informe.txt 1024
+Salida esperada: 
+    Archivo 'informe.txt' creado exitosamente. Ocupa 2 bloques.
+
+---
+
+CREATE log.dat 500
+Salida esperada: 
+    Archivo 'log.dat' creado exitosamente. Ocupa 1 bloques.
+
+---
+
+LIST
+Salida esperada: 
+    informe.txt 1024 bytes
+    log.dat 500 bytes
+
+---
+
+WRITE informe.txt 0 "Este es el contenido inicial del informe."
+Salida esperada: 
+    Escritura exitosa en 'informe.txt'.
+
+---
+
+WRITE informe.txt 512 "Este texto empieza en el segundo bloque logico."
+Salida esperada: 
+    Escritura exitosa en 'informe.txt'.
+---
+
+READ informe.txt 0 40
+Salida esperada: 
+    "Este es el contenido inicial del informe."
+
+---
+
+READ informe.txt 512 45
+Salida esperada:
+    "Este texto empieza en el segundo bloque logico."
+
+---
+
+DELETE log.dat
+Salida esperada: Archivo 'log.dat' eliminado correctamente.
+
+---
+
+LIST
+Salida esperada: Solo queda informe.txt (1024 bytes).
+
+---
+
+EXIT
+Salida esperada: (El programa finaliza)
+
+---------------------------------------------------------------------------------------------------
+
+=== PRUEBAS DE MANEJO DE ERRORES ===
+
+Error 1: Archivo No Encontrado
+    READ archivo_falso.bin 0 10
+    Salida esperada: 
+        Error: Archivo no encontrado.
+
+    DELETE otro_doc.tmp
+    Salida esperada: 
+        Error: Archivo no encontrado.
+
+Error 2: Sobrepasar los Límites del Archivo (WRITE)
+El tamaño de informe.txt es 1024. 1020 + 20 = 1040, que es un desbordamiento.
+    WRITE informe.txt 1020 "desborde"
+    Salida esperada: 
+        Error: Intento de escritura fuera de los limites del archivo (Overflow).
+
+Error 3: Sobrepasar los Límites del Archivo (READ)
+    READ informe.txt 1000 30
+    Salida esperada: 
+        Error: Intento de lectura fuera de los limites del archivo.
+
+Error 4: Falta de Espacio en Bloques (Requiere llenar el disco)
+Estos comandos llenarán el disco hasta que falle el último CREATE.
+    CREATE fill1.dat 500000
+    Salida esperada: 
+        Archivo 'fill1.dat' creado exitosamente.
+
+    CREATE fill2.dat 500000
+    Salida esperada: 
+        Archivo 'fill2.dat' creado exitosamente.
+
+    CREATE fail_space.dat 500000
+    Salida esperada: 
+        Error: No hay suficiente espacio en disco (Bloques insuficientes).
